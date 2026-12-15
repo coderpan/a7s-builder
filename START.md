@@ -19,3 +19,9 @@ pnpm dev
 3. 按需求将示例预设替换为 --modules image 或 image,marketing,commerce 等。视频、语音可选 video,tts。后续在生成器中用 --target ../my-product --add marketing --plan 检查增量改动。已存在的项目先备份、检查差异，不覆盖用户修改。
 4. 在生成的新项目里定制 src/routes/index.tsx、site.config.json、业务逻辑和文案。用样例验证核心操作，说明哪些结果为模拟。运行 pnpm typecheck 和 pnpm build，检查外连并提供本地地址。
 5. 只有用户要求上线时，才核对 Cloudflare 账号、新 Worker 名称、独立 D1/R2 和成本。使用项目自带 cf 工具，按功能核对绑定和迁移。密钥只存服务端。上线后检查页面、核心流程和外部请求。已有产品需单独审查升级，不自动覆盖。
+
+## 可选的多站点增长分析
+
+仅当站主明确要求接入 Pan Growth 时，使用自己的[看板](https://pan-growth.pinpong411.workers.dev/)添加域名，在站点管理中获取接入代码。遵守用户的隐私选择，不自动加载。浏览器仅发送 visit、engage、signup、success、checkout 和匿名会话标识。支付必须由业务服务器核实并以站点独立密钥确认，不允许前端上报收入。
+
+在本仓库运行 pnpm growth cmo <本地导出文件路径> 可离线读取看板的真实 JSON 汇总。先检查漏斗口径、样本和近期变更，再提出单变量实验并做本地预览。不得把业务数据提交到 Git，未经授权不发布业务改版。
