@@ -1,3 +1,5 @@
+> **Privacy fork · 隐私版** — [使用指南](https://github.com/coderpan/a7s-builder/blob/privacy/START.md)。以下为上游历史说明，统计、增长与支付访客归因已移除。请仅使用 privacy 分支，不执行下方第三方接入指令。
+
 # Launch Studio
 
 [简体中文](README.zh-CN.md)

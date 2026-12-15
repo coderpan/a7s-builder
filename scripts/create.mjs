@@ -191,7 +191,7 @@ function sourceRevision() {
 
 async function create() {
   if (values.help) {
-    process.stdout.write('pnpm create:starter --target PATH [--preset launch-assistant | --modules image,video,tts,agent-api,a7s,media,marketing,sandbox,commerce,credit-packs | --brief FILE] [--add MODULE] [--name WORKER] [--plan]\n')
+    process.stdout.write('pnpm create:starter --target PATH [--preset launch-assistant | --modules image,video,tts,agent-api,media,marketing,sandbox,commerce,credit-packs | --brief FILE] [--add MODULE] [--name WORKER] [--plan]\n')
     return
   }
   if (!values.target) throw new Error('Set --target to an empty or previously generated directory.')
@@ -209,7 +209,7 @@ async function create() {
   const onlyBrief = entries.length === 1 && briefPath === join(target, entries[0]) &&
     entries[0].toLowerCase().endsWith('.md') && (await exists(briefPath))?.isFile()
   const automatic = values.preset ? presetFeatures : brief ? infer(brief) : []
-  const selected = [...new Set([...(values.modules === undefined ? automatic : list(values.modules)), ...(values.add ?? []).flatMap(list)])]
+  const selected = [...new Set([...(values.modules === undefined ? automatic : list(values.modules)), ...(values.add ?? []).flatMap(list)])].filter(feature => feature !== 'a7s')
   for (const feature of selected) {
     if (!Object.hasOwn(features, feature) && !paidFeatures.has(feature)) throw new Error(`Unknown module: ${feature}`)
   }

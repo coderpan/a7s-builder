@@ -50,8 +50,8 @@ const wishes = {
     'Criar um cartaz com o título de um livro e uma citação', 'Transformar notas em um resumo em áudio com transcrição'),
 } satisfies Record<Locale, unknown>
 
-const repo = 'https://github.com/A7s-AI/a7s-builder'
-const startGuideUrl = 'https://builder.a7s.ai/start.md'
+const repo = 'https://github.com/coderpan/a7s-builder/tree/privacy'
+const startGuideUrl = 'https://a7s-builder.pinpong411.workers.dev/start.md'
 const help = {
   en: ['How to start', 'MIT Open Source', 'Edit the example or import a short text file.', 'Copy the instruction into your coding agent along with the public start guide.', 'Review the preview before you approve deployment.'],
   zh: ['如何开始', 'MIT 开源', '改写示例，或用加号导入一段文本。', '把完整指令复制给你的编程 Agent，直接读取公开上手指南。', '先看预览，满意后再确认部署。'],
@@ -201,7 +201,7 @@ export function Wish({ locale, enter, interactive, openGrowth }: {
         </button>)}
     </nav>
     {officialLaunchLink && <div className="wish-links">
-      <a className="text-button" href="https://launch.a7s.ai/" target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
+      <a className="text-button" href="https://a7s-builder.pinpong411.workers.dev/" target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">
         <Icon name="video" />{examples[locale][0]}<Icon name="open" />
       </a>
       {openGrowth && <button type="button" className="text-button" disabled={!interactive} onClick={openGrowth}>

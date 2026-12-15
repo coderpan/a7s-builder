@@ -7,14 +7,11 @@ export const str = (value: unknown): string => typeof value === 'string' ? value
 export const num = (value: unknown): number => typeof value === 'number' && Number.isSafeInteger(value) ? value : NaN
 export const nested = (value: unknown, key: string) => obj(obj(value)[key])
 export const ref = (value: unknown) => str(value) || str(obj(value).id)
-const a7sVisitorIdPattern = /^[a-f0-9]{32}$/
-export const normalizeA7sVisitorId = (value: unknown): string | undefined =>
-  typeof value === 'string' && a7sVisitorIdPattern.test(value) ? value : undefined
+export const normalizeA7sVisitorId = (_value: unknown): string | undefined => undefined
+
 export const link = (value: unknown) => ({ id: str(obj(value).starter_order), proof: str(obj(value).starter_proof) })
 export const fields = (value: { id: string; proof: string; a7sVisitorId?: string }): Record<string, string> => {
-  const visitorId = normalizeA7sVisitorId(value.a7sVisitorId)
   const metadata: Record<string, string> = { starter_order: value.id, starter_proof: value.proof }
-  if (visitorId) metadata.a7s_visitor_id = visitorId
   return metadata
 }
 export const epoch = (value: unknown) => Math.floor(Date.parse(str(value)) / 1000)

@@ -9,9 +9,9 @@ export const locales = {
   pt: ['Português', 'pt', 'pt_BR', 'PT'],
 }
 
-export const root = 'https://builder.a7s.ai'
+export const root = 'https://a7s-builder.pinpong411.workers.dev'
 export const startDocUrl = `${root}/start.md`
-export const repo = 'https://github.com/A7s-AI/a7s-builder'
+export const repo = 'https://github.com/coderpan/a7s-builder'
 export const raphaelUrl = 'https://raphael.app/'
 export const contactEmail = 'builder@a7s.ai'
 

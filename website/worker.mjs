@@ -82,6 +82,7 @@ export function ifRangeMatches(ifRange, headers) {
 }
 
 const securityHeaders = {
+  'X-Robots-Tag': 'noindex, nofollow',
   'Content-Security-Policy': "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; connect-src 'self'",
   'Referrer-Policy': 'no-referrer',
   'X-Content-Type-Options': 'nosniff',

@@ -98,7 +98,7 @@ for (const lang of allLangs) {
   const { default: t } = await import(`./content/${lang}.mjs`)
   const [nativeName, htmlLang, ogLocale, shortCode] = locales[lang]
   const homePath = `/${lang}/`
-  const a7sHref = lang === 'zh' ? 'https://a7s.ai/zh/' : 'https://a7s.ai/'
+  const a7sHref = startDocUrl
 
   function renderHeader(subpath) {
     const isHome = subpath === ''
@@ -116,7 +116,7 @@ for (const lang of allLangs) {
     if (isHome) return `<a class="skip" href="#content">${esc(t.ui.skip)}</a>
     <header class="a7s-wrap" id="top">
       <nav class="a7s-nav" aria-label="${esc(t.ui.mainNav)}">
-        <a class="a7s-brand" href="#top" title="${esc(t.ui.homeAria)}">${brandMark}<span>a7S Builder</span></a>
+        <a class="a7s-brand" href="#top" title="${esc(t.ui.homeAria)}">${brandMark}<span>a7S Builder · Privacy</span></a>
         <div class="a7s-nav-links">${navLinks}</div>
         <div class="a7s-nav-end">
           <button class="a7s-theme-btn" id="themeBtn" aria-label="${esc(t.controls.darkAria)}">${icon('sun')}<span>${esc(t.controls.dark)}</span></button>
@@ -124,14 +124,14 @@ for (const lang of allLangs) {
             <summary aria-label="${esc(t.ui.langAria)} · ${esc(nativeName)}">${icon('globe')}${esc(nativeName)}</summary>
             <div class="lang-menu a7s-langs-pop">${langItems}</div>
           </details>
-          <a class="start-link" href="${repo}" title="${esc(t.ui.githubTitle)}" aria-label="GitHub · a7S Builder" ${extAttrs}>GitHub ${icon('arrow-up-right')}</a>
+          <a class="start-link" href="${repo}/tree/privacy" title="${esc(t.ui.githubTitle)}" aria-label="GitHub · a7S Builder" ${extAttrs}>GitHub ${icon('arrow-up-right')}</a>
         </div>
       </nav>
     </header>`
     return `<a class="skip" href="#content">${esc(t.ui.skip)}</a>
     <header class="nav-bar" id="top">
       <div class="wrap nav-inner">
-        <a class="brand brand-case" href="${homePath}" title="${esc(t.ui.homeAria)}">${brandMark}<span>a7S Builder</span></a>
+        <a class="brand brand-case" href="${homePath}" title="${esc(t.ui.homeAria)}">${brandMark}<span>a7S Builder · Privacy</span></a>
         <nav class="site-nav" aria-label="${esc(t.ui.mainNav)}">${navLinks}</nav>
         <div class="nav-end">
           <details id="languages">
@@ -140,7 +140,7 @@ for (const lang of allLangs) {
             </summary>
             <div class="lang-menu">${langItems}</div>
           </details>
-          <a class="gh-link" href="${repo}" title="${esc(t.ui.githubTitle)}" aria-label="GitHub · a7S Builder" ${extAttrs}>GitHub ${icon('arrow-up-right')}</a>
+          <a class="gh-link" href="${repo}/tree/privacy" title="${esc(t.ui.githubTitle)}" aria-label="GitHub · a7S Builder" ${extAttrs}>GitHub ${icon('arrow-up-right')}</a>
           <button class="menu-btn" type="button" aria-expanded="false" aria-label="${esc(t.ui.menuAria)}">
             <span class="icon-menu">${icon('menu')}</span><span class="icon-close">${icon('x')}</span>
           </button>
@@ -151,7 +151,7 @@ for (const lang of allLangs) {
 
   function renderFooter(isHome) {
     const linkMap = {
-      repo: [repo, true],
+      repo: [repo + '/tree/privacy', true],
       start: ['/start.md', false],
       a7s: [a7sHref, true],
       raphael: [raphaelUrl, true],
@@ -162,7 +162,7 @@ for (const lang of allLangs) {
     }).join('')
     return `<footer class="${isHome ? 'sheet' : 'wrap'} site-footer">
       <div class="footer-top">
-        <a class="brand brand-case" href="${isHome ? '#top' : homePath}" title="${esc(t.ui.homeAria)}">${brandMark}<span>a7S Builder</span></a>
+        <a class="brand brand-case" href="${isHome ? '#top' : homePath}" title="${esc(t.ui.homeAria)}">${brandMark}<span>a7S Builder · Privacy</span></a>
         <span class="small dim">${esc(t.footer.meta)}</span>
       </div>
       <div class="footer-links">${linksHtml}</div>
@@ -208,6 +208,7 @@ for (const lang of allLangs) {
     const doc = `<!doctype html>
 <html lang="${htmlLang}">
 <head>
+  <meta name="robots" content="noindex,nofollow">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(title)}</title>

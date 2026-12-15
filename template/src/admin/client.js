@@ -91,7 +91,7 @@ function setup() {
       autocomplete="off" autocapitalize="off" spellcheck="false">
       <button class="primary" data-do="prepare">${icon('copy')}${t.setupCopy}</button></div>
     <p role="status" id="setupNotice" class="muted">${t.quota}</p>
-    <div class="tools"><a class="soft" href="https://a7s.ai/docs/api.md" rel="noreferrer" target="_blank">${t.guide} ↗</a>${ownerLink}
+    <div class="tools"><a class="soft" href="/" rel="noreferrer" target="_blank">${t.guide} ↗</a>${ownerLink}
     <button class="soft" data-do="close">${t.skip}</button></div>`
   const host = $('setupHost')
   if (!previewOnly && validHost(location.hostname)) host.value = location.hostname

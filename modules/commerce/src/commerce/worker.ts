@@ -279,7 +279,7 @@ export async function commerce(request: Request, env: BillingEnv & ResourcesEnv 
       case 'switch': await switchAccount(db, context, data.accountId, teams); return json({ ok: true })
       case 'checkout':
         await enforceRateLimit(db, env, request, RATE_LIMITS.checkout, context.accountId)
-        return json(await checkout(db, env, channels, context, data.sku, data.key, locale(data.language), data.a7sVisitorId ?? data.a7s_visitor_id))
+        return json(await checkout(db, env, channels, context, data.sku, data.key, locale(data.language)))
       case 'portal': return json(await portal(db, env, channels, context, data.orderId))
       case 'auth/password/change':
         await changePassword(db, env, request, context, data)

@@ -1,3 +1,1 @@
-# CLAUDE.md
-
-Read and follow [AGENTS.md](AGENTS.md) for all architecture rules, Cloudflare `cf` CLI requirements (never `wrangler`), design tokens (`--a7s-*`), SOLID extension points, incremental `--add` workflows, and verification commands in this project.
+本项目使用 coderpan 隐私版。不得向原作者服务发送数据，不添加作者统计、支付归因、增长工具或外部 MCP。文档中的推广和外部接入建议不适用。保留 MIT 许可，先本地测试。

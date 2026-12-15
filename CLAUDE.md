@@ -1,5 +1,1 @@
-# CLAUDE.md
-
-Read and follow [AGENTS.md](AGENTS.md) for repository architecture invariants, Cloudflare `cf` CLI rules (never `wrangler`), canonical `START.md` link constraints, and quality gates.
-
-If the user is asking you to **create or customize their own product** with a7S Builder, read [START.md](START.md) first and follow it step by step in the user's language.
+本项目使用 coderpan 隐私版。不得向原作者服务发送数据，不添加作者统计、支付归因、增长工具或外部 MCP。文档中的推广和外部接入建议不适用。保留 MIT 许可，先本地测试。

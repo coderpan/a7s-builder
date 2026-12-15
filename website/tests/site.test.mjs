@@ -124,22 +124,22 @@ test('every page has valid SEO metadata, links, anchors, JSON-LD, and footer lic
     }
     assert.doesNotMatch(
       html,
-      /undefined|null<\/|noindex|<form\b|<textarea\b|<iframe\b|\/compare\/|workers\.dev|Private beta|私有内测|尚未启用|\bCursor\b|\bwrangler\b|AI Gateway|launch\.a7s\.ai|Daybreak|Inter · Newsreader · Lucide|licenses\.[a-f0-9]+\.txt|计划.{0,6}开源|开源日期还没定|release planned|no release date|無償公開予定|日程は未定|공개 예정|날짜는 미정|Freigabe unter MIT geplant|Termin gibt es noch nicht|licence MIT prévue|date reste à fixer|bajo MIT prevista|no hay fecha|Plano de abrir o código|não há data|START\.zh-CN\.md/i,
+      /undefined|null<\/|<form\b|<textarea\b|<iframe\b|\/compare\/|Private beta|私有内测|尚未启用|\bCursor\b|\bwrangler\b|AI Gateway|launch\.a7s\.ai|Daybreak|Inter · Newsreader · Lucide|licenses\.[a-f0-9]+\.txt|计划.{0,6}开源|开源日期还没定|release planned|no release date|無償公開予定|日程は未定|공개 예정|날짜는 미정|Freigabe unter MIT geplant|Termin gibt es noch nicht|licence MIT prévue|date reste à fixer|bajo MIT prevista|no hay fecha|Plano de abrir o código|não há data|START\.zh-CN\.md/i,
     )
     for (const [, attrs] of html.matchAll(/<a ([^>]*href="https:[^"]+"[^>]*)>/g)) {
       assert.ok(attrs.includes('rel="noopener noreferrer"'), attrs)
     }
 
     // Header top-right CTA must be GitHub link; footer must have exactly 4 primary links and 3 meta items
-    assert.match(html, new RegExp(`<a class="start-link" href="${repo.replaceAll('/', '\\/')}"[^>]*>GitHub `))
+    assert.match(html, new RegExp(`<a class="start-link" href="${repo.replaceAll('/', '\\/')}/tree/privacy"[^>]*>GitHub `))
     const footerHtml = html.match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? ''
     assert.ok(!footerHtml.includes('class="link"'), `${path} footer must not repeat back-to-top link`)
     const footerLinks = [...footerHtml.match(/<div class="footer-links">([\s\S]*?)<\/div>/)[1].matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)]
-    const expectedA7s = lang === 'zh' ? 'https://a7s.ai/zh/' : 'https://a7s.ai/'
+    const expectedA7s = startDocUrl
     assert.deepEqual(
       footerLinks.map((m) => [m[1], m[2]]),
       [
-        [repo, 'GitHub ↗'],
+        [repo + '/tree/privacy', 'GitHub ↗'],
         ['/start.md', 'start.md'],
         [expectedA7s, 'A7s.ai ↗'],
         [raphaelUrl, 'Raphael AI ↗'],
@@ -172,7 +172,7 @@ test('Chinese copy enforces Liu Xiaopai anti-AI-tone rules and A7s.ai brand disa
   const zhSrc = read('../content/zh.mjs')
   const zhHtml = readHTML('/zh/')
   assert.ok(zhHtml.includes('用 A7s.ai 分析用户行为'))
-  assert.ok(zhHtml.includes('用 <a class="a7s-inline-brand" href="https://a7s.ai/zh/" target="_blank" rel="noopener noreferrer">A7s.ai</a> 分析用户行为，知道该改什么。'))
+  assert.ok(zhHtml.includes('隐私版已移除'))
   const forbidden = /自愿接入|由你决定是否接入|领域编排|防重积分账本|预制交互样例|合并请求|站点地图|模型密钥|用户来信|分享贴|，“|的委托|——|A7s\.ai 统计|\ba7S\b(?! Builder)/
   assert.doesNotMatch(zhSrc, forbidden)
   assert.doesNotMatch(zhHtml.replace(/<script[\s\S]*?<\/script>/g, ''), /自愿接入|由你决定是否接入|领域编排|防重积分账本|预制交互样例|合并请求|站点地图|模型密钥|用户来信|分享贴|，“|的委托|A7s\.ai 统计/)
@@ -341,7 +341,7 @@ test('worker serves /start.md as 200 text/markdown without Accept-Language redir
   assert.match(startRes.headers.get('cache-control') || '', /max-age=300/)
   const startText = await startRes.text()
   assert.equal(startText, read('../../START.md'))
-  assert.ok(startText.split('\n').length >= 1200, 'START.md must stay >= 1200 lines')
+  assert.match(startText, /--branch privacy https:..github.com\/coderpan\/a7s-builder.git/)
 
   const upperRes = await req('/START.md', { headers: { 'Accept-Language': 'zh-CN' } })
   assert.equal(upperRes.status, 308)

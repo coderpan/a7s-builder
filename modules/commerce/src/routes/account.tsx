@@ -569,16 +569,6 @@ function DashboardView({ space, access, billing, memberRows, language, local, ca
     return { name: display?.name ?? example, cadence, detail }
   }
 
-  function readA7sVisitorId(): string | undefined {
-    try {
-      const w = globalThis as { a7s?: (cmd: string) => unknown }
-      const id = typeof w.a7s === 'function' ? w.a7s('visitor') : undefined
-      return typeof id === 'string' && /^[a-f0-9]{32}$/.test(id) ? id : undefined
-    } catch {
-      return undefined
-    }
-  }
-
   type StoredCheckoutAttempt = { key: string; order?: string; language: string; a7sVisitorId: string | null }
 
   function clearCheckoutSnapshots(accountId?: string) {
@@ -597,13 +587,12 @@ function DashboardView({ space, access, billing, memberRows, language, local, ca
     try {
       const parsed = JSON.parse(raw) as Partial<StoredCheckoutAttempt>
       if (parsed && typeof parsed.key === 'string' && typeof parsed.language === 'string') {
-        const vid = typeof parsed.a7sVisitorId === 'string' && /^[a-f0-9]{32}$/.test(parsed.a7sVisitorId)
-          ? parsed.a7sVisitorId : null
+        const vid = null
         return { key: parsed.key, order: typeof parsed.order === 'string' ? parsed.order : undefined, language: parsed.language, a7sVisitorId: vid }
       }
     } catch { /* legacy key:order format */ }
     const [priorKey, priorOrder] = raw.split(':')
-    return priorKey ? { key: priorKey, order: priorOrder || undefined, language, a7sVisitorId: readA7sVisitorId() ?? null } : null
+    return priorKey ? { key: priorKey, order: priorOrder || undefined, language, a7sVisitorId: null } : null
   }
 
   async function buy(sku: string) {
@@ -612,12 +601,10 @@ function DashboardView({ space, access, billing, memberRows, language, local, ca
     const completed = Boolean(prior?.order && billing.orders.some(order => order.id === prior.order && ['paid', 'refunded'].includes(order.status)))
     const attempt: StoredCheckoutAttempt = !completed && prior
       ? prior
-      : { key: randomKey(), language, a7sVisitorId: readA7sVisitorId() ?? null }
+      : { key: randomKey(), language, a7sVisitorId: null }
     sessionStorage.setItem(bucket, JSON.stringify(attempt))
     try {
-      const form = attempt.a7sVisitorId
-        ? { sku, key: attempt.key, language: attempt.language, a7sVisitorId: attempt.a7sVisitorId }
-        : { sku, key: attempt.key, language: attempt.language }
+      const form = { sku, key: attempt.key, language: attempt.language }
       const result = await request<{ order: string; url: string }>('checkout', { scope, form })
       sessionStorage.setItem(bucket, JSON.stringify({ ...attempt, order: result.order }))
       location.assign(result.url)

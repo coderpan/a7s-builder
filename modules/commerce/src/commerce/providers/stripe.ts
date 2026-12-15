@@ -130,10 +130,8 @@ export function stripeAdapter(mode: Mode, apiKey: string, signingSecret: string)
         allow_promotion_codes: String(Boolean(order.allow_discount)),
         'metadata[starter_order]': metadata.starter_order,
         'metadata[starter_proof]': metadata.starter_proof,
-        ...(metadata.a7s_visitor_id ? { 'metadata[a7s_visitor_id]': metadata.a7s_visitor_id } : {}),
         [prefix + '[metadata][starter_order]']: metadata.starter_order,
         [prefix + '[metadata][starter_proof]']: metadata.starter_proof,
-        ...(metadata.a7s_visitor_id ? { [prefix + '[metadata][a7s_visitor_id]']: metadata.a7s_visitor_id } : {}),
         ...(subscription ? {} : { customer_creation: 'always' }),
       }, 'starter-' + order.id)
       if (result.livemode !== expectedLive) throw retry()

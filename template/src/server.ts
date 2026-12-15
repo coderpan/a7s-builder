@@ -61,7 +61,7 @@ function ownerPage(env: Env, language: 'zh' | 'en') {
   const manage = zh ? '预览产品并确认要记录的动作后，在 a7S Builder 目录运行 pnpm growth site 配置已授权域名，或用 --decision disable 关闭。日常可让本机 Agent 读真实数据并草拟改版。'
     : 'After previewing and approving the events, run pnpm growth site from a7S Builder to configure your authorized domain, or pass --decision disable to turn it off. Your local agent can read verified aggregates to draft targeted fixes.'
   return new Response(`<!doctype html><html lang="${language}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>
-    <main><h1>${title}</h1><p>${status}</p><p>${actions}</p><p>${manage}</p><p><a href="/">${zh ? '返回预览' : 'Back to preview'}</a> · <a href="https://a7s.ai/agent.md" rel="noreferrer">${zh ? '接入指南' : 'Setup guide'}</a></p></main></html>`, {
+    <main><h1>${title}</h1><p>${status}</p><p>${actions}</p><p>${manage}</p><p><a href="/">${zh ? '返回预览' : 'Back to preview'}</a> · <a href="/" rel="noreferrer">${zh ? '接入指南' : 'Setup guide'}</a></p></main></html>`, {
     headers: { ...jsonHeaders, 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': "default-src 'none'" },
   })
 }
@@ -144,7 +144,7 @@ async function api(request: Request, env: Env, url: URL): Promise<Response> {
       ...(turnstileSiteKey ? { turnstileSiteKey } : {}),
       mode: 'demo', access: access(request, env), signedIn: await signedIn(request, env),
       protected: env.TEST_PROTECTION === 'true', ownerSetup: import.meta.env.DEV && loopback(url),
-      agentGuidePublic: publicGuide(env), analytics: analyticsSettings(url, env),
+      agentGuidePublic: publicGuide(env), analytics: null,
     })
   }
   if (request.method === 'POST' && request.headers.get('origin') && request.headers.get('origin') !== url.origin) {
