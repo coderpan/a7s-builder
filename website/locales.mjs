@@ -12,8 +12,6 @@ export const locales = {
 export const root = 'https://a7s-builder.pinpong411.workers.dev'
 export const startDocUrl = `${root}/start.md`
 export const repo = 'https://github.com/coderpan/a7s-builder'
-export const raphaelUrl = 'https://raphael.app/'
-export const contactEmail = 'builder@a7s.ai'
 
 export const localeKey = token => {
   const key = (token ?? '').trim().toLowerCase().split(/[-_]/)[0]

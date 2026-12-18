@@ -592,7 +592,7 @@ test('waitlist API validates strict emails, persists to D1, refuses silent fallb
   assert.ok(Number(r3.headers.get('Retry-After')) >= 1)
 })
 
-test('direct /waitlist analytics initializes a7S and emits waitlist_signup only on confirmed new signups', async t => {
+test('direct /waitlist analytics never loads third-party analytics or emits a signup', async t => {
   const prevWindow = globalThis.window
   const prevDocument = globalThis.document
   t.after(() => {
@@ -645,18 +645,18 @@ test('direct /waitlist analytics initializes a7S and emits waitlist_signup only 
     return { scripts, fakeWindow }
   }
 
-  // 1. Direct entry to /waitlist with authorized analytics initializes tracker & queues new signup once
+  // 1. Direct entry to /waitlist ignores legacy tracker config
   const dom1 = mountFakeDom()
   const configFetcher = async () => Response.json({
     analytics: { siteKey: 's_demo_waitlist', cookieless: true },
   })
   const initialized = await initAnalytics({ fetcher: configFetcher })
-  assert.equal(initialized?.siteKey, 's_demo_waitlist')
-  assert.equal(dom1.scripts.length, 1)
+  assert.equal(initialized, null)
+  assert.equal(dom1.scripts.length, 0)
 
   // Second call is idempotent (no duplicate script injection)
   assert.equal(await initAnalytics({ fetcher: configFetcher }), null)
-  assert.equal(dom1.scripts.length, 1)
+  assert.equal(dom1.scripts.length, 0)
 
   // New subscription emits normalized source
   const db = new DatabaseSync(':memory:')
@@ -683,13 +683,13 @@ test('direct /waitlist analytics initializes a7S and emits waitlist_signup only 
 
   const created = await sendWaitlist('direct@example.com', 'pro-monthly', { WAITLIST_DB: d1 })
   assert.equal(created.res.status, 201)
-  assert.deepEqual(dom1.fakeWindow.a7s?.q, [['waitlist_signup', { source: 'pro-monthly' }]])
+  assert.equal(dom1.fakeWindow.a7s, undefined)
 
   // 2. Duplicate submission does NOT emit another waitlist_signup event
   const dup = await sendWaitlist('direct@example.com', 'pro-monthly', { WAITLIST_DB: d1 })
   assert.equal(dup.res.status, 200)
   assert.equal(dup.data.status, 'already_subscribed')
-  assert.equal(dom1.fakeWindow.a7s?.q?.length, 1)
+  assert.equal(dom1.fakeWindow.a7s, undefined)
 
   // 3. Storage write failure does NOT emit waitlist_signup event
   const broken = {
@@ -702,7 +702,7 @@ test('direct /waitlist analytics initializes a7S and emits waitlist_signup only 
   try {
     const failed = await sendWaitlist('failed@example.com', 'pricing', { WAITLIST_DB: broken })
     assert.equal(failed.res.status, 503)
-    assert.equal(dom1.fakeWindow.a7s?.q?.length, 1)
+    assert.equal(dom1.fakeWindow.a7s, undefined)
   } finally {
     console.error = origError
   }

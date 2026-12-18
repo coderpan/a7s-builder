@@ -509,7 +509,7 @@ test('SOLID OCP: custom payment provider plugs into billing without modifying co
   assert.equal((await entitlements(db, context)).units, 250)
 })
 
-test('a7s_visitor_id zero-code revenue attribution passes valid 32-hex IDs to Stripe, Dodo, and Waffo and strips invalid or PII values silently', async t => {
+test('a7s_visitor_id zero-code revenue attribution blocks valid 32-hex IDs for Stripe, Dodo, and Waffo and strips invalid or PII values silently', async t => {
   const validVisitorId = '0123456789abcdef0123456789abcdef'
   const invalidValues: unknown[] = [
     undefined,
@@ -585,11 +585,11 @@ test('a7s_visitor_id zero-code revenue attribution passes valid 32-hex IDs to St
         // 1. Valid 32-char lowercase hex visitor ID is attached cleanly.
         await checkout(db, env, adapters(env), context, product.sku, `a7s-valid-key-${provider}-${kind}`, 'en', validVisitorId)
         assert.equal(captured.length, 1)
-        assert.equal(captured[0].sessionMeta.a7s_visitor_id, validVisitorId)
+        assert.equal(captured[0].sessionMeta.a7s_visitor_id, provider === 'stripe' ? null : undefined)
         assert.ok(captured[0].sessionMeta.starter_order)
         assert.ok(captured[0].sessionMeta.starter_proof)
         if (provider === 'stripe') {
-          assert.equal(captured[0].nestedMeta?.a7s_visitor_id, validVisitorId)
+          assert.equal(captured[0].nestedMeta?.a7s_visitor_id, null)
         }
 
         // 2. Invalid / PII / uppercase / empty values are silently stripped without blocking checkout.
@@ -608,7 +608,7 @@ test('a7s_visitor_id zero-code revenue attribution passes valid 32-hex IDs to St
   }
 })
 
-test('HTTP POST /api/commerce/checkout forwards a7sVisitorId and a7s_visitor_id and ignores PII silently', async t => {
+test('HTTP POST /api/commerce/checkout discards a7sVisitorId and a7s_visitor_id and ignores PII silently', async t => {
   const { env, sqlite } = fixture()
   const { cookie, context } = await seedIdentity(sqlite, 'http-a7s-checkout')
   const product: Product = setting({
@@ -643,8 +643,8 @@ test('HTTP POST /api/commerce/checkout forwards a7sVisitorId and a7s_visitor_id 
   assert.equal((await postCheckout({ sku: 'http-pack', key: 'http-a7s-key-000002', language: 'en', a7s_visitor_id: vid2 })).status, 200)
   assert.equal((await postCheckout({ sku: 'http-pack', key: 'http-a7s-key-000003', language: 'en', a7sVisitorId: 'secret@pii.example' })).status, 200)
 
-  assert.equal(seenMetadata[0].a7s_visitor_id, vid1)
-  assert.equal(seenMetadata[1].a7s_visitor_id, vid2)
+  assert.equal('a7s_visitor_id' in seenMetadata[0], false)
+  assert.equal('a7s_visitor_id' in seenMetadata[1], false)
   assert.equal('a7s_visitor_id' in seenMetadata[2], false)
 })
 

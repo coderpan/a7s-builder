@@ -467,7 +467,10 @@ test('B3: password registration starts unverified, blocks owner/Google-link/invi
   const acctAfter = await (await commerce(request('account?settings=1', undefined, cookie), env)).json()
   assert.equal(acctAfter.settings.emailVerified, true)
   assert.equal((await adminRoute(new Request(`${origin}/admin`, { headers: { Cookie: cookie } }), env, '', '', accounts)).status, 200)
-  assert.equal((await adminRoute(new Request(`${origin}/api/admin/analytics?days=7`, { headers: { Cookie: cookie } }), env, '', '', accounts)).status, 200)
+  // Owner authentication succeeds but third-party reporting is disabled.
+  const report = await adminRoute(new Request(`${origin}/api/admin/analytics?days=7`, { headers: { Cookie: cookie } }), env, '', '', accounts)
+  assert.equal(report.status, 502)
+  assert.deepEqual(await report.json(), { status: 'unavailable' })
   assert.equal((await commerce(request('reviews', undefined, cookie, scope), env)).status, 200)
   assert.equal((await directory(new Request(`${origin}/owner/directory`, { headers: { Cookie: cookie } }), env, '', '')).status, 200)
   assert.equal((await directory(new Request(`${origin}/api/owner/directory`, { headers: { Cookie: cookie } }), env, '', '')).status, 200)

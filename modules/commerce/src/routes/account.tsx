@@ -3,6 +3,8 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { intervalLabel, locale, locales, messages } from '../commerce/messages.ts'
 import { AccountSlot, hasFiles, hasKeys } from '../commerce/account-slot.tsx'
 import { announceChange, monitorSpace, onOtherTabChange, viewKey } from '../commerce/account-events.ts'
+import { forgetCheckout, rememberCheckout, watchCheckout } from '../commerce/checkout-return.ts'
+import { disableGoogleAutoSelect, GoogleOneTap } from '../commerce/google-one-tap.tsx'
 import { destination } from '../commerce/return.ts'
 import { resolveRequestedSku } from '../commerce/offer-selection.ts'
 import { settingsCopy } from '../commerce/settings-copy.ts'
@@ -19,7 +21,7 @@ const official = typeof __OFFICIAL_DEMO__ !== 'undefined' && __OFFICIAL_DEMO__
 const siteBrand = typeof __SITE_SEO__ !== 'undefined' ? (__SITE_SEO__?.siteName || __SITE_SEO__?.title || '').trim() : ''
 
 type Language = ReturnType<typeof locale>
-type Service = { status: 'local' | 'ready' | 'setup' | 'protected_demo'; canEmail?: boolean; canGoogle?: boolean; canPassword?: boolean; turnstileSiteKey?: string }
+type Service = { status: 'local' | 'ready' | 'setup' | 'protected_demo'; canEmail?: boolean; canGoogle?: boolean; googleOneTapClientId?: string; canPassword?: boolean; turnstileSiteKey?: string }
 type Space = { id: string; kind: 'personal' | 'team'; role: 'owner' | 'member' }
 type AccountState = Omit<Space, 'id'> & {
   accountId: string; scopeVersion: number; session?: string; teams: boolean; agent: boolean; files?: boolean; accounts: Space[]; settings?: Settings
@@ -70,7 +72,7 @@ async function api<T>(path: string, config: Options = {}) {
     signal: config.signal, cache: 'no-store',
   })
   const value = await result.json()
-  config.signal?.throwIfAborted()
+  if (config.signal?.aborted) throw new Error('aborted')
   if (!result.ok) throw new Error(value.error)
   return value as T
 }
@@ -91,6 +93,7 @@ function Account() {
   const [pendingInvite, setPendingInvite] = useState('')
   const [requestedSku, setRequestedSku] = useState('')
   const [passwordMode, setPasswordMode] = useState<'login' | 'register' | 'forgot'>('login')
+  const [emailLink, setEmailLink] = useState<{ address: string; sent: boolean }>()
   const [emailTurnstileToken, setEmailTurnstileToken] = useState('')
   const [emailTurnstileReset, setEmailTurnstileReset] = useState(0)
   const [passwordTurnstileToken, setPasswordTurnstileToken] = useState('')
@@ -100,11 +103,47 @@ function Account() {
   const [checking, setChecking] = useState(true)
   const [busy, setBusy] = useState(false)
   const focused = useRef<AbortController | null>(null)
+  const googlePrompted = useRef(false)
   const copy = messages[language]
   const words = settingsCopy[language]
 
+  const [retryPayment, setRetryPayment] = useState<() => void>()
+
+  function watchPayment(snapshot: Dashboard, options: { signal: AbortSignal; scope: string; session?: string }) {
+    const { space } = snapshot
+    const identity = viewKey(space)
+    function update(patch: Partial<Dashboard>) {
+      setDashboard(previous => previous && viewKey(previous.space) === identity && !options.signal.aborted
+        ? { ...previous, ...patch } : previous)
+    }
+
+    const retry = watchCheckout(space, snapshot.billing.orders, options.signal, async (id, signal, initialPaid) => {
+      const request = { ...options, signal }
+      const billing = initialPaid ? snapshot.billing : await api<Billing>('billing', request)
+      const order = billing.orders.find(item => item.id === id)
+      if (!order || order.status === 'open') return false
+      // Show a confirmed charge even if the following entitlement or settings read fails.
+      if (!initialPaid) update({ billing })
+      // The first pair of parallel reads may straddle a payment. Read access after billing.
+      const access = await api<Access>('entitlements', request)
+      update({ access })
+      if (order.kind === 'subscription') {
+        if (space.settings) {
+          const next = await api<AccountState>('account?settings=1', request)
+          if (viewKey(next) !== identity) throw new Error('scope_changed')
+          update({ space: next })
+        }
+        // A payment can precede activation. Other subscriptions and credit balances are unrelated.
+        if (order.status === 'paid' && !access.subscriptions.includes(id)) return false
+      }
+      return true
+    }, () => setRetryPayment(undefined), () => void refresh('changed'))
+    setRetryPayment(() => retry)
+  }
+
   async function refresh(message?: Notice) {
     focused.current?.abort()
+    setRetryPayment(undefined)
     const controller = new AbortController()
     focused.current = controller
     const signal = controller.signal
@@ -124,8 +163,14 @@ function Account() {
         api<Access>('entitlements', options), api<Billing>('billing', options),
         space.kind === 'team' && space.role === 'owner' ? api<Member[]>('members', options) : Promise.resolve([]),
       ])
-      if (!signal.aborted) setDashboard({ space, access, billing, memberRows })
+      if (signal.aborted) return
+      const snapshot = { space, access, billing, memberRows }
+      setEmailLink(undefined)
+      setDashboard(snapshot)
+      googlePrompted.current = true // Do not prompt immediately after sign-out.
+      if (readiness.status === 'ready') watchPayment(snapshot, options)
     } catch (error) {
+      if (!signal.aborted && noticeFor(error) === 'changed') forgetCheckout()
       if (!signal.aborted && !(error instanceof Error && error.message === 'sign_in_required')) {
         setService(undefined)
         setNotice(noticeFor(error))
@@ -137,6 +182,7 @@ function Account() {
 
   function reset() {
     setLogin('')
+    setEmailLink(undefined)
     setEmailTurnstileToken('')
     setPasswordTurnstileToken('')
     setEmailTurnstileReset(value => value + 1)
@@ -222,6 +268,7 @@ function Account() {
       const nextReset = params.get('reset')
       const nextInvite = params.get('invite')
       if ((!code && !nextVerify && !nextReset && !nextInvite) || official) return
+      setEmailLink(undefined)
       if (code) setLogin(code)
       if (nextVerify) setVerifyToken(nextVerify)
       if (nextReset) setResetToken(nextReset)
@@ -230,18 +277,35 @@ function Account() {
       void refreshRef.current()
     }
     window.addEventListener('hashchange', receiveLink)
-    const resumed = () => { if (document.visibilityState === 'visible') void refreshRef.current() }
     const restored = (event: PageTransitionEvent) => { if (event.persisted) resetRef.current() }
-    document.addEventListener('visibilitychange', resumed)
     window.addEventListener('pageshow', restored)
     return () => {
       unsubscribe()
-      document.removeEventListener('visibilitychange', resumed)
       window.removeEventListener('hashchange', receiveLink)
       window.removeEventListener('pageshow', restored)
       focused.current?.abort()
     }
   }, [])
+
+  const oneTapActive = Boolean(service?.googleOneTapClientId && !dashboard && !checking && !login && !resetToken && !verifyToken)
+  useEffect(() => {
+    if (retryPayment) return
+    const resumed = async () => {
+      if (document.visibilityState !== 'visible') return
+      if (oneTapActive) {
+        // Keep the current Google callback and nonce when returning from the account chooser.
+        const signal = focused.current?.signal
+        if (busy || !signal) return
+        try { await api('account', { signal }) } catch (error) {
+          if (error instanceof Error && error.message === 'sign_in_required') return
+        }
+        if (signal.aborted) return
+      }
+      void refreshRef.current()
+    }
+    document.addEventListener('visibilitychange', resumed)
+    return () => document.removeEventListener('visibilitychange', resumed)
+  }, [retryPayment, oneTapActive, busy])
 
   function changeLanguage(value: string) {
     const language = locale(value)
@@ -285,16 +349,17 @@ function Account() {
     return () => { active = false }
   }, [verifyToken, checking, dashboard])
 
-  async function signIn(action: 'redeem' | 'local-sign-in' | 'login' | 'google', email?: string) {
+  async function signIn(method: 'redeem' | 'local-sign-in' | 'login' | 'google' | { credential: string; nonce: string }, email?: string): Promise<boolean> {
     const signal = focused.current?.signal
-    if (busy || !signal) return
+    if (busy || !signal) return false
     setBusy(true)
     setNotice(undefined)
     const url = new URL(location.href)
+    const action = typeof method === 'object' ? 'google/one-tap' : method
     const returnTo = destination(url.searchParams.get('returnTo') || '/account' + url.hash)
     try {
-      const form = action === 'redeem'
-        ? { token: login }
+      const form = typeof method === 'object' ? method
+        : action === 'redeem' ? { token: login }
         : {
           email,
           language,
@@ -302,32 +367,43 @@ function Account() {
           ...(action === 'login' && emailTurnstileToken ? { turnstileToken: emailTurnstileToken } : {}),
         }
       const result = await api<{ url?: string }>(action, { form, signal })
-      if (action === 'login') return setNotice('sent')
-      if (action === 'google' && result.url) return location.assign(result.url)
+      if (action === 'login') {
+        // Keep the receipt through session checks when the user returns from their inbox.
+        if (service?.turnstileSiteKey && email) setEmailLink({ address: email, sent: true })
+        else setNotice('sent')
+        return true
+      }
+      if (action === 'google' && result.url) {
+        location.assign(result.url)
+        return true
+      }
       announceChange()
       setLogin('')
       if (returnTo === '/') {
         try { localStorage.setItem('starter.language', language) } catch { /* Optional. */ }
-        return location.replace('/')
+        location.replace('/')
+        return true
       }
       url.hash = returnTo.split('#')[1] ?? ''
       history.replaceState(history.state, '', url.pathname + url.search + url.hash)
       await refresh()
+      return true
     } catch (error) {
-      if (signal.aborted) return
-      if (noticeFor(error) === 'invalid') setLogin('')
-      setNotice(noticeFor(error))
+      if (signal.aborted) return false
+      const notice = action === 'google/one-tap' ? 'error' : noticeFor(error)
+      if (notice === 'invalid') setLogin('')
+      if (action === 'login' && service?.turnstileSiteKey) setEmailTurnstileReset(value => value + 1)
+      setNotice(notice)
+      return false
     } finally {
       if (!signal.aborted) {
         setBusy(false)
-        if (action === 'login' && service?.turnstileSiteKey) {
-          setEmailTurnstileToken('')
-          setEmailTurnstileReset(value => value + 1)
-        }
+        if (action === 'login') setEmailTurnstileToken('')
       }
     }
   }
 
+  const googleLogin = service?.canGoogle || service?.googleOneTapClientId
   const eyebrow = siteBrand ? `${siteBrand} · ${copy.title}` : copy.title
   const folio = <aside className="commerce-folio" aria-label={copy.navigation}>
     <div className="commerce-folio-art" aria-hidden="true">
@@ -369,8 +445,11 @@ function Account() {
     {checking ? <p className="commerce-loading" role="status">{copy.checking}</p> : <>
       {banner && <p className="commerce-note" role="status">{words[banner]}</p>}
       {notice && <p className="commerce-note" role="status">{copy[notice]}
-        {['error', 'unavailable', 'changed'].includes(notice) && <button type="button" disabled={busy}
+        {['error', 'unavailable', 'changed', 'pending'].includes(notice) && <button type="button" disabled={busy}
           onClick={() => void refresh()}>{words.retry}</button>}
+      </p>}
+      {retryPayment && <p className="commerce-note" role="status">{copy.pending}
+        <button type="button" disabled={busy} onClick={retryPayment}>{words.retry}</button>
       </p>}
       {!service ? null : service.status === 'protected_demo' ? <p>{copy.unavailable}</p>
         : service.status === 'setup' ? help(copy.setupLocal)
@@ -406,21 +485,30 @@ function Account() {
           <span className="commerce-eyebrow">{eyebrow}</span>
           <h1>{copy.loginHeading}</h1>
           {login ? <button type="button" className="commerce-primary" disabled={busy} onClick={() => void signIn('redeem')}>{copy.open}</button>
+            : emailLink?.sent && service.canEmail ? <>
+              <p className="commerce-note" role="status">{copy.sent}</p>
+              <button type="button" onClick={() => setEmailLink({ ...emailLink, sent: false })}>{copy.editEmail}</button>
+            </>
             : <>
-              {(service.canGoogle || service.canEmail || service.canPassword) && <p>{words.signUp}</p>}
+              {(googleLogin || service.canEmail || service.canPassword) && <p>{words.signUp}</p>}
               {service.canGoogle && <button type="button" className="commerce-oauth" disabled={busy} onClick={() => void signIn('google')}>{words.google}</button>}
+              {oneTapActive && service.googleOneTapClientId &&
+                <GoogleOneTap clientId={service.googleOneTapClientId} prompted={googlePrompted}
+                  showButton={!service.canGoogle} busy={busy} retry={words.google + ' · ' + words.again}
+                  start={signal => api('google/one-tap/start', { form: {}, signal })}
+                  signIn={signIn} />}
               {service.canEmail && <form onSubmit={event => {
                 event.preventDefault()
                 void signIn('login', String(new FormData(event.currentTarget).get('email')))
               }}>
-                <label>{copy.email}<input type="email" name="email" required maxLength={254} autoComplete="email" /></label>
+                <label>{copy.email}<input type="email" name="email" defaultValue={emailLink?.address} required maxLength={254} autoComplete="email" /></label>
                 <TurnstileWidget
                   siteKey={service.turnstileSiteKey}
                   action="login"
                   resetKey={emailTurnstileReset}
                   onToken={setEmailTurnstileToken}
                 />
-                <button type="submit" className="commerce-primary" disabled={busy}>{copy.send}</button>
+                <button type="submit" className="commerce-primary" disabled={busy || (!!service.turnstileSiteKey && !emailTurnstileToken)}>{copy.send}</button>
               </form>}
               {service.canPassword && <form onSubmit={async event => {
                 event.preventDefault()
@@ -486,10 +574,12 @@ function Account() {
                   {passwordMode !== 'forgot' && service.canEmail && <button type="button" onClick={() => switchPasswordMode('forgot')}>{words.forgotPassword}</button>}
                 </div>
               </form>}
-              {service.canGoogle && service.canEmail && <p className="commerce-footnote">{words.separate}</p>}
+              {googleLogin && service.canEmail && <p className="commerce-footnote">
+                {words.separate}{service.canGoogle && ' ' + words.linkHint}
+              </p>}
               {service.status === 'local' && <div className="commerce-local-auth"><p>{copy.local} · {copy.localPayments}</p>
                 <button type="button" className="commerce-primary" disabled={busy} onClick={() => void signIn('local-sign-in')}>{copy.localSignIn}</button></div>}
-              {!service.canGoogle && !service.canEmail && !service.canPassword && service.status !== 'local' && help(copy.setupMail)}
+              {!googleLogin && !service.canEmail && !service.canPassword && service.status !== 'local' && help(copy.setupMail)}
             </>}
         </section>{folio}</div>
         : <DashboardView key={identity} {...dashboard} language={language} local={service.status === 'local'}
@@ -526,7 +616,7 @@ function DashboardView({ space, access, billing, memberRows, language, local, ca
   const [saved, setSaved] = useState(false)
   const [sessions, setSessions] = useState(settings?.sessions ?? [])
   const request = <T,>(path: string, config: Options = {}) => api<T>(path, { signal, scope, session: space.session, ...config })
-  const changed = () => { announceChange(); return refresh() }
+  const changed = () => { forgetCheckout(); announceChange(); return refresh() }
   const slot = { scope, session: space.session, language, role: space.role, kind: space.kind, onScopeChanged: () => void refresh('changed') }
 
   async function act(callback: () => Promise<void>) {
@@ -569,9 +659,10 @@ function DashboardView({ space, access, billing, memberRows, language, local, ca
     return { name: display?.name ?? example, cadence, detail }
   }
 
-  type StoredCheckoutAttempt = { key: string; order?: string; language: string; a7sVisitorId: string | null }
+  type StoredCheckoutAttempt = { key: string; order?: string; language: string }
 
   function clearCheckoutSnapshots(accountId?: string) {
+    forgetCheckout()
     try {
       const prefix = accountId ? `starter-checkout:${accountId}/` : 'starter-checkout:'
       for (let i = sessionStorage.length - 1; i >= 0; i -= 1) {
@@ -587,12 +678,11 @@ function DashboardView({ space, access, billing, memberRows, language, local, ca
     try {
       const parsed = JSON.parse(raw) as Partial<StoredCheckoutAttempt>
       if (parsed && typeof parsed.key === 'string' && typeof parsed.language === 'string') {
-        const vid = null
-        return { key: parsed.key, order: typeof parsed.order === 'string' ? parsed.order : undefined, language: parsed.language, a7sVisitorId: vid }
+        return { key: parsed.key, order: typeof parsed.order === 'string' ? parsed.order : undefined, language: parsed.language }
       }
     } catch { /* legacy key:order format */ }
     const [priorKey, priorOrder] = raw.split(':')
-    return priorKey ? { key: priorKey, order: priorOrder || undefined, language, a7sVisitorId: null } : null
+    return priorKey ? { key: priorKey, order: priorOrder || undefined, language } : null
   }
 
   async function buy(sku: string) {
@@ -601,11 +691,12 @@ function DashboardView({ space, access, billing, memberRows, language, local, ca
     const completed = Boolean(prior?.order && billing.orders.some(order => order.id === prior.order && ['paid', 'refunded'].includes(order.status)))
     const attempt: StoredCheckoutAttempt = !completed && prior
       ? prior
-      : { key: randomKey(), language, a7sVisitorId: null }
+      : { key: randomKey(), language }
     sessionStorage.setItem(bucket, JSON.stringify(attempt))
     try {
       const form = { sku, key: attempt.key, language: attempt.language }
       const result = await request<{ order: string; url: string }>('checkout', { scope, form })
+      rememberCheckout(space, result.order)
       sessionStorage.setItem(bucket, JSON.stringify({ ...attempt, order: result.order }))
       location.assign(result.url)
     } catch (error) {
@@ -658,6 +749,7 @@ function DashboardView({ space, access, billing, memberRows, language, local, ca
         <button type="button" onClick={() => void act(async () => {
           clearCheckoutSnapshots()
           await request('logout', { form: {} })
+          disableGoogleAutoSelect()
           await changed()
         })}>{copy.signOut}</button>
       </>)}</div>
@@ -724,7 +816,9 @@ function DashboardView({ space, access, billing, memberRows, language, local, ca
               <p>{settings.method === 'google' ? 'Google' : copy[settings.method]}{settings.linkedGoogle ? ' · ' + words.googleLinked : ''}</p>
             </div>
               <button type="button" disabled={busy} onClick={() => void act(async () => {
+                clearCheckoutSnapshots()
                 await request('logout', { form: {} })
+                disableGoogleAutoSelect()
                 await changed()
               })}>{words.switchUser}</button>
             </article>

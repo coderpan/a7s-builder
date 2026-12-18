@@ -1,7 +1,7 @@
 export default {
   title: 'a7S Builder · De una idea a tu producto de IA',
   description:
-    'Cuéntale tu idea a un agente de programación y pruébala en tu equipo. Tres demos sin registro — MV animado, presupuesto y conciliación — ilustran acceso, pagos, créditos y A7s.ai.',
+    'Cuéntale tu idea a un agente de programación y pruébala en tu equipo. Tres demos sin registro — MV animado, presupuesto y conciliación — ilustran acceso, pagos, créditos y Pan Growth.',
   missingTitle: 'Página no encontrada',
   missingBody: 'Esta página no existe. Vuelve al inicio para continuar.',
   ui: {
@@ -13,6 +13,7 @@ export default {
     close: 'Cerrar',
     githubTitle: 'Gratis y de código abierto bajo licencia MIT',
   },
+  engineering: ["Tecnología", "Código", "Comparar", "Verifica en local", "Configura el acceso y los pagos por proyecto. Analítica desactivada por defecto. Sin identificadores de visitante en los pedidos.", "Elige un punto de partida", "Probar una idea", "Publicar un blog y páginas multilingües", "Gestionar cuentas, pedidos y permisos", "Analizar los embudos de cada sitio por separado", "Prototipo local", "Análisis de crecimiento"],
   nav: ['Ejemplo', 'Créditos', 'Cifras', 'Funciones', 'Preguntas'],
   controls: {
     dark: 'Oscuro',
@@ -31,7 +32,7 @@ export default {
     lead: [
       'Pásale esto a tu agente de programación. ',
       'Acceso, pagos y créditos ya están listos. ',
-      'Analiza el comportamiento de tus usuarios con A7s.ai y descubre qué mejorar.',
+      'Analiza el comportamiento de tus usuarios con Pan Growth y descubre qué mejorar.',
     ],
     docTitle: 'Guía inicial unificada de a7S Builder (Markdown)',
   },
@@ -49,13 +50,13 @@ export default {
       'Lee primero {url} y usa a7S Builder para crear un sitio de pago «{product}». Cada cliente crea su propia cuenta y solo ve sus tareas y resultados. {task}. Yo fijo los precios en el panel de administración, empezando con {billing}. Prueba registro, tareas, resultados y cobro en local con datos simulados primero.',
     copiedBuildToast: 'Copiado — pégalo en tu agente de programación',
     copiedDraftToast: 'Borrador de respuesta copiado',
-    analysisTitle: '¿Qué ves al conectar A7s.ai?',
+    analysisTitle: '¿Qué ves al conectar Pan Growth?',
     analysisPrefix: 'De dónde llegan las visitas, qué prueban y si acaban pagando: ',
     fineprint:
       'Datos simulados corriendo localmente en tu navegador — haz clic sin miedo, no se envía ni se cobra nada.',
     boundary: [
       ['Incluido de serie', 'Registro e inicio de sesión, colas asíncronas, almacenamiento R2, base D1 y despliegue en Cloudflare.'],
-      ['Actívalo cuando quieras', 'Pagos Stripe / Dodo / Waffo, libro de créditos, protección Turnstile en registro/acceso, equipos, 8 idiomas y análisis de comportamiento con A7s.ai.'],
+      ['Actívalo cuando quieras', 'Pagos Stripe / Dodo / Waffo, libro de créditos, protección Turnstile en registro/acceso, equipos, 8 idiomas y análisis de comportamiento con Pan Growth.'],
       ['Tu propia lógica de negocio', 'Los flujos concretos de los tres ejemplos los escribe tu agente según tu idea.'],
     ],
     products: [
@@ -266,7 +267,7 @@ export default {
     ],
   },
   numbers: {
-    kicker: 'Analiza el comportamiento con A7s.ai',
+    kicker: 'Analiza el comportamiento con Pan Growth',
     first: '1.000 visitantes.',
     second: '¿Y ahora qué?',
     sources: '800 llegaron desde Google y 200 desde una comunidad de músicos independientes.',
@@ -284,13 +285,13 @@ export default {
     rows: ['Visita', 'Vio el guion', 'Reprodujo el clip', 'Compra de créditos'],
     countNote: 'Personas únicas por paso — comprar dos veces sigue contando como 1 persona.',
     shareNote: 'Tasa por canal: la comunidad convierte 9 veces más que Google.',
-    example: 'Datos de ejemplo de A7s.ai — en producción verás los datos reales de tu sitio.',
+    example: 'Datos de ejemplo de Pan Growth — en producción verás los datos reales de tu sitio.',
     expand: '¿Qué cambiarías en la portada?',
     collapse: 'Ocultar la propuesta',
     title: 'Abrir con la escena clave.',
     doubt:
       'De los 320 visitantes de Google que vieron el guion, solo 32 dieron al play. La portada actual probablemente no engancha lo suficiente.',
-    idea: 'Deja que tu agente lea los datos de A7s.ai, cambie la portada para el tráfico de búsqueda por la escena clave y pruébalo en local.',
+    idea: 'Deja que tu agente lea los datos de Pan Growth, cambie la portada para el tráfico de búsqueda por la escena clave y pruébalo en local.',
     check:
       'Una semana después vuelve a revisar Google: ¿supera el 4 % en reproducciones y el 1 % en pagos?',
     use: 'Probar en mi sitio',
@@ -371,7 +372,7 @@ export default {
         'Otros agentes',
         'Habilita /agent.md para que agentes externos autorizados envíen tareas, sigan el estado y recojan entregas.',
       ],
-      ['Análisis de comportamiento A7s.ai', 'Conecta A7s.ai para ver de dónde vienen tus usuarios, qué prueban, dónde se atascan y quién paga, y saber así qué mejorar primero.'],
+      ['Análisis de comportamiento Pan Growth', 'Conecta Pan Growth para ver de dónde vienen tus usuarios, qué prueban, dónde se atascan y quién paga, y saber así qué mejorar primero.'],
     ],
     stackTitle: 'Stack técnico',
     stack: [
@@ -428,7 +429,7 @@ export default {
         'Sí. Habilita el endpoint y deja que el usuario autorice claves; su agente envía tareas, consulta progreso y recoge entregas con cargo a su cuenta.',
       ],
       [
-        '¿Puedo usar Builder sin A7s.ai?',
+        '¿Puedo usar Builder sin Pan Growth?',
         'Sí. El análisis de comportamiento viene desactivado por defecto — actívalo cuando quieras ver dónde se atascan los usuarios y qué mejorar.',
       ],
       [
@@ -464,8 +465,6 @@ export default {
     links: [
       ['repo', 'GitHub'],
       ['start', 'start.md'],
-      ['a7s', 'A7s.ai'],
-      ['raphael', 'Raphael AI'],
     ],
     copyright: '© 2026 A7s AI',
     licenseLabel: 'MIT',

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { locales, root, startDocUrl, repo, raphaelUrl, contactEmail } from './locales.mjs'
+import { locales, root, startDocUrl, repo } from './locales.mjs'
 import { renderHome } from './home.mjs'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
@@ -47,7 +47,7 @@ const fontCSS = [
 const stylesUrl = asset('site.css', `${fontCSS}\n${read('style.css')}`)
 const homeStylesUrl = asset('home.css', read('home.css'))
 const scriptUrl = asset('site.js', read('client.js'))
-const raphaelPortrait = asset('raphael.webp')
+
 const caseMedia = {
   wideVideo: asset('next-stop.mp4'),
   tallVideo: asset('next-stop-vertical.mp4'),
@@ -93,17 +93,17 @@ const promptMarkup = (before, after, docTitle) =>
 
 const allLangs = Object.keys(locales)
 const sitemapUrls = []
-const lastmod = '2026-12-15'
+const lastmod = '2026-12-18'
 for (const lang of allLangs) {
   const { default: t } = await import(`./content/${lang}.mjs`)
   const [nativeName, htmlLang, ogLocale, shortCode] = locales[lang]
   const homePath = `/${lang}/`
-  const a7sHref = startDocUrl
+  const nav = [...t.nav.slice(0, 3), ...t.engineering.slice(0, 3), ...t.nav.slice(3)]
 
   function renderHeader(subpath) {
     const isHome = subpath === ''
-    const navLinks = ['#sample', '#ledger', '#numbers', '#menu', '#faq'].map((anchor, i) => {
-      const label = t.nav[i]
+    const navLinks = ['#sample', '#ledger', '#numbers', '#architecture', '#source', '#comparison', '#menu', '#faq'].map((anchor, i) => {
+      const label = nav[i]
       const href = isHome ? anchor : `${homePath}${anchor}`
       return `<a href="${href}">${esc(label)}</a>`
     }).join('')
@@ -114,8 +114,8 @@ for (const lang of allLangs) {
       return `<a lang="${code}" hreflang="${code}" href="${target}"${isCurrent ? ' aria-current="page"' : ''}><span>${esc(name)}</span>${isCurrent ? icon('check') : ''}</a>`
     }).join('')
     if (isHome) return `<a class="skip" href="#content">${esc(t.ui.skip)}</a>
-    <header class="a7s-wrap" id="top">
-      <nav class="a7s-nav" aria-label="${esc(t.ui.mainNav)}">
+    <header class="a7s-masthead">
+      <nav class="a7s-nav a7s-wrap" aria-label="${esc(t.ui.mainNav)}">
         <a class="a7s-brand" href="#top" title="${esc(t.ui.homeAria)}">${brandMark}<span>a7S Builder · Privacy</span></a>
         <div class="a7s-nav-links">${navLinks}</div>
         <div class="a7s-nav-end">
@@ -153,8 +153,7 @@ for (const lang of allLangs) {
     const linkMap = {
       repo: [repo + '/tree/privacy', true],
       start: ['/start.md', false],
-      a7s: [a7sHref, true],
-      raphael: [raphaelUrl, true],
+
     }
     const linksHtml = t.footer.links.map(([key, label]) => {
       const [href, isExt] = linkMap[key]
@@ -168,8 +167,8 @@ for (const lang of allLangs) {
       <div class="footer-links">${linksHtml}</div>
       <div class="footer-meta">
         <span>${esc(t.footer.copyright)}</span>
-        <a href="${repo}/blob/main/LICENSE" ${extAttrs}>${esc(t.footer.licenseLabel)}</a>
-        <a href="mailto:${contactEmail}">${contactEmail}</a>
+        <a href="${repo}/blob/privacy/LICENSE" ${extAttrs}>${esc(t.footer.licenseLabel)}</a>
+
       </div>
     </footer>`
   }
@@ -219,7 +218,7 @@ for (const lang of allLangs) {
   ${headMeta}
   <script defer src="${scriptUrl}"></script>
 </head>
-<body>
+<body${subpath === '' ? ' id="top"' : ''}>
   ${renderHeader(subpath)}
   <main id="content" class="site-main" tabindex="-1">${bodyHtml}</main>
   ${renderFooter(subpath === '')}
@@ -253,7 +252,7 @@ for (const lang of allLangs) {
   // client payload uses the original text for textContent and the clipboard.
   const labels = JSON.parse(JSON.stringify(t), (_, v) => typeof v === 'string' ? esc(v) : v)
   const prompt = promptMarkup(start.before, start.after[0], hero.docTitle)
-  writePage('', t.title, t.description, renderHome(labels, icon, prompt, raphaelPortrait, caseMedia, a7sHref), homeData)
+  writePage('', t.title, t.description, renderHome(labels, icon, prompt, caseMedia), homeData)
 
   const missingHtml = `<section class="empty-state wrap">
     <div class="over"><span>404</span>a7S Builder</div>

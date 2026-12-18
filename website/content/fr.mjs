@@ -1,7 +1,7 @@
 export default {
   title: 'a7S Builder · De l’idée au produit IA',
   description:
-    'Confiez votre idée à un agent de code et testez-la en local. Trois démos sans connexion — clip animé, devis et rapprochement — illustrent comptes, paiements, crédits et A7s.ai.',
+    'Confiez votre idée à un agent de code et testez-la en local. Trois démos sans connexion — clip animé, devis et rapprochement — illustrent comptes, paiements, crédits et Pan Growth.',
   missingTitle: 'Page introuvable',
   missingBody: 'Cette page n’existe pas. Retournez à l’accueil pour continuer.',
   ui: {
@@ -13,6 +13,7 @@ export default {
     close: 'Fermer',
     githubTitle: 'Gratuit et open source sous licence MIT',
   },
+  engineering: ["Technique", "Code", "Comparer", "Vérifier en local", "Connexion et paiement par projet. Analyse désactivée par défaut. Les commandes ne contiennent aucun identifiant de visiteur.", "Choisir un point de départ", "Tester une idée", "Publier un blog et des pages multilingues", "Gérer les comptes, commandes et accès", "Analyser les parcours pour chaque site séparément", "Prototype local", "Analyse de croissance"],
   nav: ['Exemple', 'Crédits', 'Chiffres', 'Fonctions', 'Questions'],
   controls: {
     dark: 'Sombre',
@@ -31,7 +32,7 @@ export default {
     lead: [
       'Envoyez ce message à votre agent de programmation. ',
       'Connexion, paiements et crédits sont prêts. ',
-      'Analysez le comportement de vos utilisateurs avec A7s.ai pour savoir quoi améliorer.',
+      'Analysez le comportement de vos utilisateurs avec Pan Growth pour savoir quoi améliorer.',
     ],
     docTitle: 'Guide de démarrage unifié a7S Builder (Markdown)',
   },
@@ -49,13 +50,13 @@ export default {
       'Lis d’abord {url} et utilise a7S Builder pour créer un site payant « {product} ». Chaque client crée son compte et ne voit que ses propres tâches et résultats. {task}. Je règle les tarifs dans l’administration, en commençant par {billing}. Lance l’inscription, les tâches, les résultats et la facturation en local avec des données simulées pour que je teste d’abord.',
     copiedBuildToast: 'Copié — collez dans votre agent de code',
     copiedDraftToast: 'Brouillon de réponse copié',
-    analysisTitle: 'Que voyez-vous avec A7s.ai ?',
+    analysisTitle: 'Que voyez-vous avec Pan Growth ?',
     analysisPrefix: 'Origine des visiteurs, fonctions essayées et paiements réels : ',
     fineprint:
       'Données fictives exécutées localement dans votre navigateur — cliquez librement, rien n’est envoyé ni facturé.',
     boundary: [
       ['Inclus d’office', 'Comptes et sessions, files asynchrones, stockage R2, base D1 et configuration Cloudflare.'],
-      ['Activé à la demande', 'Paiements Stripe / Dodo / Waffo, journal de crédits, protection Turnstile à l’inscription et connexion, équipes, 8 langues et l’analyse comportementale A7s.ai.'],
+      ['Activé à la demande', 'Paiements Stripe / Dodo / Waffo, journal de crédits, protection Turnstile à l’inscription et connexion, équipes, 8 langues et l’analyse comportementale Pan Growth.'],
       ['Votre logique métier', 'Les parcours propres aux trois exemples ci-dessus sont écrits par votre agent selon votre idée.'],
     ],
     products: [
@@ -268,7 +269,7 @@ export default {
     ],
   },
   numbers: {
-    kicker: 'Analyser vos utilisateurs avec A7s.ai',
+    kicker: 'Analyser vos utilisateurs avec Pan Growth',
     first: '1 000 visiteurs.',
     second: 'Et après ?',
     sources: '800 viennent de Google, 200 d’une communauté de musiciens indépendants.',
@@ -286,13 +287,13 @@ export default {
     rows: ['Visite', 'Storyboard consulté', 'Clip lancé', 'Achat de crédits'],
     countNote: 'Personnes uniques par étape — deux achats comptent toujours pour 1 personne.',
     shareNote: 'Taux par source : la communauté convertit 9 fois plus que Google.',
-    example: 'Données d’exemple A7s.ai — en production, ce sont vos propres chiffres.',
+    example: 'Données d’exemple Pan Growth — en production, ce sont vos propres chiffres.',
     expand: 'Que changer sur la page d’accueil ?',
     collapse: 'Masquer la proposition',
     title: 'Mettons la scène clé en couverture.',
     doubt:
       'Sur 320 visiteurs Google qui ont vu le storyboard, seuls 32 ont lancé la lecture. La couverture actuelle n’accroche probablement pas assez.',
-    idea: 'Faites lire les chiffres A7s.ai à votre agent, remplacez la couverture pour le trafic recherche par la scène clé et vérifiez en local.',
+    idea: 'Faites lire les chiffres Pan Growth à votre agent, remplacez la couverture pour le trafic recherche par la scène clé et vérifiez en local.',
     check:
       'Une semaine plus tard, vérifiez Google : le taux de lecture dépasse-t-il 4 % et le taux d’achat 1 % ?',
     use: 'Essayer sur mon site',
@@ -370,7 +371,7 @@ export default {
         'Agents externes',
         'Activez /agent.md pour que des agents tiers autorisés soumettent des tâches, suivent l’état et récupèrent les fichiers.',
       ],
-      ['Analyse comportementale A7s.ai', 'Branchez A7s.ai pour voir d’où viennent vos utilisateurs, ce qu’ils essaient, où ils bloquent et qui paie, afin de savoir quoi améliorer ensuite.'],
+      ['Analyse comportementale Pan Growth', 'Branchez Pan Growth pour voir d’où viennent vos utilisateurs, ce qu’ils essaient, où ils bloquent et qui paie, afin de savoir quoi améliorer ensuite.'],
     ],
     stackTitle: 'Socle technique',
     stack: [
@@ -427,7 +428,7 @@ export default {
         'Oui. Activez l’accès et laissez l’utilisateur autoriser une clé : son agent soumet les tâches, suit l’avancement et récupère les fichiers sur son compte.',
       ],
       [
-        'Puis-je utiliser Builder sans A7s.ai ?',
+        'Puis-je utiliser Builder sans Pan Growth ?',
         'Oui. L’analyse comportementale est désactivée par défaut — activez-la quand vous voulez voir où les utilisateurs bloquent et quoi améliorer.',
       ],
       [
@@ -463,8 +464,6 @@ export default {
     links: [
       ['repo', 'GitHub'],
       ['start', 'start.md'],
-      ['a7s', 'A7s.ai'],
-      ['raphael', 'Raphael AI'],
     ],
     copyright: '© 2026 A7s AI',
     licenseLabel: 'MIT',

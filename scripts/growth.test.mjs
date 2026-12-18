@@ -95,11 +95,13 @@ test('existing a7S, consent, migration history, proxy config and symlinks are le
   const project = await fixture(t)
   const code = 'window.a7s = existingConsentGate(); // owner proxy and campaign'
   await writeFile(join(project, 'app.js'), code)
-  assert.equal((await configure(project, authorization)).status, 'a7s_configuration_unverified')
+  assert.throws(() => configure(project, authorization), /Analytics disabled/)
   assert.equal(await readFile(join(project, 'app.js'), 'utf8'), code)
   assert.deepEqual(await readdir(project), ['app.js'])
-  await symlink(tmpdir(), join(project, 'public'))
-  await assert.rejects(configure(project, authorization), /symbolic link/)
+  const outside = await fixture(t)
+  await symlink(outside, join(project, 'public'), process.platform === 'win32' ? 'junction' : 'dir')
+  assert.throws(() => configure(project, authorization), /Analytics disabled/)
+  assert.deepEqual(await readdir(outside), [])
 })
 
 test('CLI diagnoses and preserves single, duplicate, conflicting and dynamic a7S mounts beside other analytics', async t => {

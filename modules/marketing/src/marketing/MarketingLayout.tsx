@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { initAnalytics } from '../analytics'
 import { languageNames, type Locale } from '../i18n'
+import { publicHref, publicLocale, switchPublicLocale } from '../locale-paths'
 import { initialLocale, supportedLanguage } from '../studio/locale'
 import { siteSeo } from '../studio/site'
 import { marketingCopy, type MarketingCopy } from './i18n'
@@ -22,7 +23,7 @@ export function useMarketingLocale() {
 
   useEffect(() => {
     try {
-      const requested = supportedLanguage(new URLSearchParams(location.search).get('lang'))
+      const requested = publicLocale(new URL(location.href)) ?? supportedLanguage(new URLSearchParams(location.search).get('lang'))
       const preferred = requested ?? supportedLanguage(window.localStorage.getItem('starter.language'))
       if (preferred) setLocale(preferred)
     } catch { /* Optional browser preference. */ }
@@ -33,6 +34,7 @@ export function useMarketingLocale() {
   }, [locale])
 
   function chooseLocale(next: Locale) {
+    if (switchPublicLocale(next)) return
     setLocale(next)
     const url = new URL(location.href)
     url.searchParams.set('lang', next)
@@ -74,13 +76,13 @@ export function MarketingLayout({
     <div className="mkt-page">
       <header className="mkt-header">
         <div className="mkt-container mkt-header-inner">
-          <a className="mkt-brand" href={`/landing${suffix}`}>{brandName}</a>
+          <a className="mkt-brand" href={publicHref('/landing', locale)}>{brandName}</a>
           <nav className="mkt-nav" aria-label="Marketing navigation">
-            <a href={`/landing${suffix}`} aria-current={active === 'landing' ? 'page' : undefined}>{copy.nav.landing}</a>
-            <a href={`/pricing${suffix}`} aria-current={active === 'pricing' ? 'page' : undefined}>{copy.nav.pricing}</a>
+            <a href={publicHref('/landing', locale)} aria-current={active === 'landing' ? 'page' : undefined}>{copy.nav.landing}</a>
+            <a href={publicHref('/pricing', locale)} aria-current={active === 'pricing' ? 'page' : undefined}>{copy.nav.pricing}</a>
             <a href={`/blog${suffix}`} aria-current={active === 'blog' ? 'page' : undefined}>{copy.nav.blog}</a>
             <a href={`/changelog${suffix}`} aria-current={active === 'changelog' ? 'page' : undefined}>{copy.nav.changelog}</a>
-            <a href={`/waitlist${suffix}`} aria-current={active === 'waitlist' ? 'page' : undefined}>{copy.nav.waitlist}</a>
+            <a href={publicHref('/waitlist', locale)} aria-current={active === 'waitlist' ? 'page' : undefined}>{copy.nav.waitlist}</a>
           </nav>
           <div className="mkt-header-actions">
             <select
@@ -108,9 +110,9 @@ export function MarketingLayout({
         <div className="mkt-container mkt-footer-inner">
           <span>{copy.footer.tagline}</span>
           <nav className="mkt-nav" aria-label="Legal links">
-            <a href={`/privacy${suffix}`}>{copy.footer.privacy}</a>
-            <a href={`/terms${suffix}`}>{copy.footer.terms}</a>
-            <a href={`/refund${suffix}`}>{copy.footer.refund}</a>
+            <a href={publicHref('/privacy', locale)}>{copy.footer.privacy}</a>
+            <a href={publicHref('/terms', locale)}>{copy.footer.terms}</a>
+            <a href={publicHref('/refund', locale)}>{copy.footer.refund}</a>
           </nav>
         </div>
       </footer>

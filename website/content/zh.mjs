@@ -13,6 +13,7 @@ export default {
     close: '关闭',
     githubTitle: '已按 MIT 协议免费开源',
   },
+  engineering: ["工程底座", "源码", "方案对比", "先在本地核验", "登录与支付按项目配置。统计默认关闭，订单不携带访客标识。", "选择适合你的起点", "只验证一个想法", "发布内容，支持多语言页面和博客", "管理账户、订单和权益", "站点独立配置，按漏斗复盘", "本地原型", "增长分析"],
   nav: ['看例子', '积分怎么算', '看数据', '功能与技术栈', '常见问题'],
   controls: {
     dark: '深色',
@@ -31,7 +32,7 @@ export default {
     lead: [
       '把下面这句话发给编程 Agent。',
       '登录、收款、积分，我们写好了。',
-      '隐私版已移除 A7s.ai 追踪和支付归因。',
+      '隐私版已移除作者追踪和支付归因，可选接入 Pan Growth。',
     ],
     docTitle: 'a7S Builder 统一启动文档（Markdown）',
   },
@@ -49,7 +50,7 @@ export default {
       '请先读 {url}，用 a7S Builder 帮我做一款对外收费的「{product}」网站。用户各自注册登录，只能看自己的任务和结果。{task}。价格在站主后台调，先{billing}。先用假数据在我本地跑通注册、下单、出结果和扣费，我看完再部署。',
     copiedBuildToast: '已复制，发给编程 Agent 即可',
     copiedDraftToast: '回信已复制',
-    analysisTitle: '用 A7s.ai，能看清什么？',
+    analysisTitle: '用 Pan Growth，能看清什么？',
     analysisPrefix: '看用户从哪来、试了什么、最后掏没掏钱：',
     fineprint: '上面都是假数据演示，随便点，全在浏览器本地跑，不传数据也不扣钱。',
     boundary: [
@@ -263,7 +264,7 @@ export default {
     ],
   },
   numbers: {
-    kicker: '用 A7s.ai 分析用户行为',
+    kicker: '用 Pan Growth 分析用户行为',
     first: '来了 1,000 个人。',
     second: '然后呢？',
     sources: '800 人从 Google 搜过来，200 人从独立音乐人社群进来。',
@@ -280,7 +281,7 @@ export default {
     rows: ['来访', '看了分镜', '试听样片', '买了积分'],
     countNote: '按人头算，同一个人买两次也只算 1 个人。',
     shareNote: '按两边各自来了多少人算比例，社群掏钱的比例是 Google 的 9 倍。',
-    example: 'A7s.ai 示例数据，仅演示，隐私版不会采集这些数据。',
+    example: 'Pan Growth 示例数据，仅演示，隐私版不会采集这些数据。',
     expand: '接下来，首页怎么改？',
     collapse: '收起这次改动',
     title: '换高潮画面当封面。',
@@ -332,7 +333,7 @@ export default {
         '给 Agent 调用',
         '打开接口后，外部 Agent 读一下 /agent.md 就能接进来，拿用户授权后直接代下单、查进度、取结果。',
       ],
-      ['A7s.ai 用户行为分析', '隐私版只展示模拟数据，不接入第三方分析。'],
+      ['Pan Growth 用户行为分析', '隐私版只展示模拟数据，不接入第三方分析。'],
     ],
     stackTitle: '底层技术栈',
     stack: [
@@ -377,7 +378,7 @@ export default {
         '可以。你在后台打开开关、用户授完权后，对方的 Agent 就能直接代下单、查进度、拿结果，积分照常从用户自己账上扣。',
       ],
       [
-        '不接 A7s.ai，能单独用 Builder 吗？',
+        '不接 Pan Growth，能单独用 Builder 吗？',
         '能。这个分支已移除作者统计脚本、远程报表和支付访客归因。',
       ],
       [
@@ -413,8 +414,6 @@ export default {
     links: [
       ['repo', 'GitHub'],
       ['start', 'start.md'],
-      ['a7s', 'A7s.ai'],
-      ['raphael', 'Raphael AI'],
     ],
     copyright: '© 2026 A7s AI',
     licenseLabel: 'MIT',

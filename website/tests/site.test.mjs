@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { test } from 'node:test'
-import { locales, root, repo, raphaelUrl, startDocUrl, contactEmail, language } from '../locales.mjs'
+import { locales, root, repo, startDocUrl, language } from '../locales.mjs'
 import worker, { route } from '../worker.mjs'
 
 const read = (file) => readFileSync(new URL(file, import.meta.url), 'utf8')
@@ -88,7 +88,7 @@ test('every page has valid SEO metadata, links, anchors, JSON-LD, and footer lic
     assert.ok(html.includes(`rel="canonical" href="${root + path}"`), path)
     assert.ok(html.includes(`hreflang="x-default" href="${root}/en/${suffix}"`), path)
     assert.ok(html.includes('© 2026 A7s AI'), path)
-    assert.ok(html.includes(`mailto:${contactEmail}`), path)
+    assert.doesNotMatch(html, /mailto:|https?:\/\/(?:[\w.-]+\.)?a7s\.ai\b/i)
     assert.ok(html.includes('>MIT<'), path)
 
     for (const alt of all) {
@@ -130,29 +130,22 @@ test('every page has valid SEO metadata, links, anchors, JSON-LD, and footer lic
       assert.ok(attrs.includes('rel="noopener noreferrer"'), attrs)
     }
 
-    // Header top-right CTA must be GitHub link; footer must have exactly 4 primary links and 3 meta items
+    // Header top-right CTA must be GitHub link; footer must have exactly 2 primary links and 2 meta items
     assert.match(html, new RegExp(`<a class="start-link" href="${repo.replaceAll('/', '\\/')}/tree/privacy"[^>]*>GitHub `))
     const footerHtml = html.match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? ''
     assert.ok(!footerHtml.includes('class="link"'), `${path} footer must not repeat back-to-top link`)
     const footerLinks = [...footerHtml.match(/<div class="footer-links">([\s\S]*?)<\/div>/)[1].matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)]
-    const expectedA7s = startDocUrl
     assert.deepEqual(
       footerLinks.map((m) => [m[1], m[2]]),
       [
         [repo + '/tree/privacy', 'GitHub ↗'],
         ['/start.md', 'start.md'],
-        [expectedA7s, 'A7s.ai ↗'],
-        [raphaelUrl, 'Raphael AI ↗'],
       ],
       path,
     )
     const footerMeta = footerHtml.match(/<div class="footer-meta">([\s\S]*?)<\/div>/)[1]
-    assert.equal([...footerMeta.matchAll(/<(?:span|a)\b/g)].length, 3, path)
-    // Hero lead line 3 must link A7s.ai cleanly
-    assert.ok(
-      html.includes(`<a class="a7s-inline-brand" href="${expectedA7s}" target="_blank" rel="noopener noreferrer">A7s.ai</a>`),
-      `${path} missing lightweight A7s.ai link in hero lead`,
-    )
+    assert.equal([...footerMeta.matchAll(/<(?:span|a)\b/g)].length, 2, path)
+
   }
 })
 
@@ -168,10 +161,10 @@ test('all 32 home prompts use the same canonical Markdown URL once', async () =>
   }
 })
 
-test('Chinese copy enforces Liu Xiaopai anti-AI-tone rules and A7s.ai brand disambiguation', async () => {
+test('Chinese copy describes privacy and Pan Growth', async () => {
   const zhSrc = read('../content/zh.mjs')
   const zhHtml = readHTML('/zh/')
-  assert.ok(zhHtml.includes('用 A7s.ai 分析用户行为'))
+  assert.ok(zhHtml.includes('用 Pan Growth 分析用户行为'))
   assert.ok(zhHtml.includes('隐私版已移除'))
   const forbidden = /自愿接入|由你决定是否接入|领域编排|防重积分账本|预制交互样例|合并请求|站点地图|模型密钥|用户来信|分享贴|，“|的委托|——|A7s\.ai 统计|\ba7S\b(?! Builder)/
   assert.doesNotMatch(zhSrc, forbidden)
@@ -218,7 +211,6 @@ test('complete localizations, consistent examples and no default copy leaking in
     assert.doesNotMatch(html, /<video[^>]+src=/i, `${lang} video must load strictly on demand`)
     assert.match(html, /href="\/assets\/next-stop\.[a-f0-9]{16}\.mp4"/)
     assert.match(html, /href="\/assets\/reconciliation\.[a-f0-9]{16}\.xlsx"/)
-    assert.match(html, /<img src="\/assets\/raphael\.[a-f0-9]{16}\.webp" alt=""/)
     for (const id of [
       'sample',
       'panel-film',
@@ -248,23 +240,16 @@ test('complete localizations, consistent examples and no default copy leaking in
   assert.doesNotMatch(app, /fetch\(|sendBeacon|XMLHttpRequest|WebSocket|\.innerHTML/)
 })
 
-test('the founder note identifies Raphael AI and its monthly users only once, outside the sample data', async () => {
-  const audiences = {
-    zh: '300 万人', en: '3 million', ja: '300万人', ko: '300만 명',
-    de: '3 Millionen', fr: '3 millions', es: '3 millones', pt: '3 milhões',
-  }
-  for (const lang of all) {
-    const html = readHTML('/' + lang + '/')
-    const main = html.match(/<main[\s\S]*?<\/main>/)?.[0] ?? ''
-    const note = html.match(/<aside id="raphael"[\s\S]*?<\/aside>/)?.[0]
-    assert.ok(note && html.indexOf(note) > html.indexOf('id="numbers"'))
-    assert.ok(html.indexOf(note) < html.indexOf('id="menu"'))
-    assert.equal(main.match(/Raphael AI/g)?.length, 1)
-    assert.match(note, /<a href="https:\/\/raphael\.app\/" [^>]+>Raphael AI<\/a>/)
-    assert.ok(note.includes('<span>' + audiences[lang] + '</span>'))
-    const { default: t } = await import('../content/' + lang + '.mjs')
-    assert.ok(note.includes(t.raphael.architecture))
-    assert.doesNotMatch(note, /\{users\}/)
+test('localized navigation, checks and comparison use the privacy fork', () => {
+  for (const [path, html] of pages) {
+    const nav = html.match(/<div class="a7s-nav-links">(.*?)<\/div>/)[1]
+    const links = [...nav.matchAll(/href="#([^"]+)"/g)].map(m => m[1])
+    assert.deepEqual(links, ['sample','ledger','numbers','architecture','source','comparison','menu','faq'])
+    for (const id of links) assert.equal(html.split('id="' + id + '"').length, 2, path + id)
+    assert.ok(html.includes(repo + '/tree/privacy/modules/commerce'))
+    assert.match(html, /node --test scripts\/privacy.test.mjs/)
+    assert.doesNotMatch(html, /raphael\.app|\/blob\/main\/|utm_source=/i)
+    assert.equal(html.split('<dl class="pg-options">')[1].split('</dl>')[0].match(/<dt>/g)?.length, 4)
   }
 })
 

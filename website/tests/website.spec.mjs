@@ -145,26 +145,21 @@ for (const [number, lang] of langs.entries()) {
         await expect(page.locator('#sample')).toBeVisible()
         await expect(page.locator('#a7s-theater')).toBeVisible()
       }
-      const note = page.locator('#raphael')
-      await note.scrollIntoViewIfNeeded()
-      await expect(note).toBeInViewport({ ratio: 0.99 })
-      await expect(note.locator('p')).toHaveText([
-        t.raphael.monthly.replace('{users}', t.raphael.users),
-        t.raphael.architecture,
-      ])
-      expect(await note.locator('img').evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true)
-      for (const phrase of await note.locator('span, a').all()) {
-        expect(await phrase.evaluate((el) => el.getClientRects().length)).toBe(1)
-      }
+      await page.locator('a[href="#comparison"]').first().click()
+      const comparison = page.locator('#comparison')
+      await expect(comparison).toBeInViewport()
+      await expect(comparison.locator('dt')).toHaveCount(4)
+      await expect(page.locator('.a7s-nav-links a[aria-current="location"]')).toHaveAttribute('href', '#comparison')
+      await expect(page.locator('.a7s-checks code')).toHaveCount(2)
       await license.click()
       await expect(page.locator('#license p')).toBeVisible()
       if (width >= 768) {
         const headerGithub = page.locator('header .start-link')
-        await expect(headerGithub).toHaveAttribute('href', repo)
+        await expect(headerGithub).toHaveAttribute('href', repo + '/tree/privacy')
         await expect(headerGithub).toContainText('GitHub')
       }
       const footerLinks = page.locator('footer .footer-links a')
-      await expect(footerLinks).toHaveCount(4)
+      await expect(footerLinks).toHaveCount(2)
       await page.goto('/' + lang + '/#insights')
       if ([320, 390, 1440].includes(width)) {
         await summary.click()

@@ -213,7 +213,7 @@ test('refuses to write through a symbolic link in a generated project', async t 
   const outside = join(root, 'outside')
   await mkdir(outside)
   create(target, '--modules', 'image')
-  await symlink(outside, join(target, 'public/sample/captions.vtt'))
+  await symlink(outside, join(target, 'public/sample/captions.vtt'), process.platform === 'win32' ? 'junction' : 'dir')
   assert.throws(() => create(target, '--add', 'tts'), /Refusing symbolic link/)
   assert.deepEqual(await readdir(outside), [])
 })

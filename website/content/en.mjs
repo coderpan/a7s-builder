@@ -1,7 +1,7 @@
 export default {
   title: 'a7S Builder · From a wish to a working AI product',
   description:
-    'Tell your coding agent what to build and try it locally first. Explore animated MV, creator quotes, and store reconciliation demos with sign-in, billing, credits, and A7s.ai.',
+    'Tell your coding agent what to build and try it locally first. Explore animated MV, creator quotes, and store reconciliation demos with sign-in, billing, credits, and Pan Growth.',
   missingTitle: 'Page not found',
   missingBody: 'This page does not exist. Head back to the home page to continue.',
   ui: {
@@ -13,6 +13,7 @@ export default {
     close: 'Close',
     githubTitle: 'Free and open source under the MIT License',
   },
+  engineering: ["Engineering", "Source", "Compare", "Verify locally first", "Configure sign-in and payments per project. Analytics is off by default. Orders carry no analytics visitor ID.", "Choose your starting point", "Test a single idea", "Publish localized pages and a blog", "Manage accounts, orders and access", "Review funnels with separate site settings", "Local prototype", "Growth analysis"],
   nav: ['Example', 'Credits', 'Numbers', 'Features & stack', 'FAQ'],
   controls: {
     dark: 'Dark',
@@ -31,7 +32,7 @@ export default {
     lead: [
       'Send this to your coding agent. ',
       'We’ve built sign-in, payments and credits. ',
-      'Analyze user behavior with A7s.ai so you know what to improve.',
+      'Analyze user behavior with Pan Growth so you know what to improve.',
     ],
     docTitle: 'a7S Builder unified start guide (Markdown)',
   },
@@ -49,13 +50,13 @@ export default {
       'Please read {url} and use a7S Builder to build a paid “{product}” website. Customers register their own accounts and only see their own jobs and results. {task}. Let me set pricing in the owner console, starting with {billing}. Run sign-up, job submission, results, and billing locally with mock data so I can preview first.',
     copiedBuildToast: 'Copied — paste into your coding agent',
     copiedDraftToast: 'Reply draft copied',
-    analysisTitle: 'What can you see with A7s.ai?',
+    analysisTitle: 'What can you see with Pan Growth?',
     analysisPrefix: 'See where visitors came from, what they tried, and whether they paid: ',
     fineprint:
       'Mock data running locally in your browser — click anything freely; nothing is uploaded or charged.',
     boundary: [
       ['Built in out of the box', 'Sign-in and sessions, async job queues, R2 file storage, D1 database, and Cloudflare deployment config.'],
-      ['Switch on as needed', 'Stripe / Dodo / Waffo checkout, credit ledger, Turnstile sign-up/sign-in protection, team workspaces, 8 languages, and A7s.ai user behavior analytics.'],
+      ['Switch on as needed', 'Stripe / Dodo / Waffo checkout, credit ledger, Turnstile sign-up/sign-in protection, team workspaces, 8 languages, and Pan Growth user behavior analytics.'],
       ['Your own product logic', 'Each example’s custom workflow — video pipeline, quote calculator, or multi-sheet reconciliation — built by your agent to fit your idea.'],
     ],
     products: [
@@ -268,7 +269,7 @@ export default {
     ],
   },
   numbers: {
-    kicker: 'Analyze user behavior with A7s.ai',
+    kicker: 'Analyze user behavior with Pan Growth',
     first: '1,000 visitors.',
     second: 'Now what?',
     sources: '800 came from Google Search. 200 came from an indie music community.',
@@ -286,13 +287,13 @@ export default {
     rows: ['Visited', 'Viewed storyboard', 'Played sample clip', 'Bought credits'],
     countNote: 'Counts unique people per step — buying twice still counts as 1 person.',
     shareNote: 'Measured against each source’s visitors: community converts at 9x Google’s rate.',
-    example: 'Sample A7s.ai data — real numbers come from your own live site.',
+    example: 'Sample Pan Growth data — real numbers come from your own live site.',
     expand: 'What would you change on the homepage?',
     collapse: 'Hide the change',
     title: 'Lead with the climactic frame.',
     doubt:
       'Of the 320 Google visitors who viewed the storyboard, only 32 hit play. The opening cover frame probably isn’t hooking search traffic.',
-    idea: 'Have your agent read A7s.ai data, swap the hero cover frame to the climax for search visitors, and preview the change locally.',
+    idea: 'Have your agent read Pan Growth data, swap the hero cover frame to the climax for search visitors, and preview the change locally.',
     check:
       'Check Google traffic a week later: can play rate pass 4%, and can paid conversion pass 1%?',
     use: 'Try it on my site',
@@ -374,8 +375,8 @@ export default {
         'Enable /agent.md so external agents can authenticate with user consent to submit jobs, poll status, and download outputs.',
       ],
       [
-        'A7s.ai user behavior analytics',
-        'Connect A7s.ai to see which channels bring users, what they try, where they get stuck, and who pays, so you know what to improve next.',
+        'Pan Growth user behavior analytics',
+        'Connect Pan Growth to see which channels bring users, what they try, where they get stuck, and who pays, so you know what to improve next.',
       ],
     ],
     stackTitle: 'Underlying tech stack',
@@ -427,7 +428,7 @@ export default {
         'Yes. Enable the endpoint and let users issue scoped keys; external agents can submit jobs, track progress, and fetch outputs billed straight to that account or team.',
       ],
       [
-        'Can I use Builder without A7s.ai?',
+        'Can I use Builder without Pan Growth?',
         'Yes. Behavior analytics starts off by default — turn it on whenever you want to see where users get stuck and what to fix.',
       ],
       [
@@ -463,8 +464,6 @@ export default {
     links: [
       ['repo', 'GitHub'],
       ['start', 'start.md'],
-      ['a7s', 'A7s.ai'],
-      ['raphael', 'Raphael AI'],
     ],
     copyright: '© 2026 A7s AI',
     licenseLabel: 'MIT',

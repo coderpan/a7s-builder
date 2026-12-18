@@ -25,3 +25,9 @@ pnpm dev
 仅当站主明确要求接入 Pan Growth 时，使用自己的[看板](https://pan-growth.pinpong411.workers.dev/)添加域名，在站点管理中获取接入代码。遵守用户的隐私选择，不自动加载。接入后 SDK 仅在浏览器本地识别业务类型，自动采集访问、点击、滚动、活跃时间、表单提交等分类信号，使用匿名会话标识。根据产品核心任务选定核心事件，在「事件与漏斗」中核对类型、目标、枚举属性和顺序漏斗。点击只表示意向，真实业务完成需用 PanGrowth.track 上报已登记的事件，禁止发送输入内容、敏感属性和完整网址。支付必须由业务服务器核实并以站点独立密钥确认，不允许前端上报收入。
 
 在本仓库运行 pnpm growth cmo <本地导出文件路径> 可离线读取看板的真实 JSON 汇总。先检查漏斗口径、样本和近期变更，再提出单变量实验并做本地预览。不得把业务数据提交到 Git，未经授权不发布业务改版。
+
+## 可选能力
+
+- 在 site.config.json 的 seo 中为已译静态页填写 localePaths，例如 `{"/":["zh"],"/pricing":["zh","de"]}`，对应语言正文须先就绪。英文保留原路径。检查 canonical、hreflang 及 sitemap。账户及 API 不参与。
+- 商业模块的 Google One Tap 默认关闭。站主选择后才可在本站 HTTPS 环境配置独立 Google Web 客户端、授权 JavaScript 来源和 COMMERCE_GOOGLE_ID，并显式设置 STARTER_COMMERCE_GOOGLE_ONE_TAP=true。只有启用时才加载 Google 身份脚本。不要把凭据写入前端或仓库。
+- 支付返回页仅在当前标签页短时核对最近订单，订单与权益以服务端结果为准。重试只刷新状态，不代用户再次下单。
